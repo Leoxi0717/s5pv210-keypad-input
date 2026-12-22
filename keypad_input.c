@@ -52,14 +52,36 @@ static char cand_key;
 static int  cand_cnt;
 static char last_key;
 
-/* ASCII → 标准 Linux keycode */
+/*
+ * ASCII → 标准 Linux keycode
+ *
+ * 注意：KEY_0~KEY_9 和 KEY_A~KEY_D 在 Linux 的 keycode 里【不是连续的】，
+ * 不能写成 KEY_0 + (ch - '0')。实际值（linux/input.h）：
+ *   KEY_1=2 ... KEY_9=10, KEY_0=11   （0 排在 9 后面）
+ *   KEY_A=30, KEY_S=31, KEY_D=32, KEY_F=33 ... KEY_C=46, KEY_B=48 （QWERTY 顺序）
+ * 所以这里逐个显式映射。
+ */
 static int ascii_to_keycode(char ch)
 {
-    if (ch >= '0' && ch <= '9') return KEY_0 + (ch - '0');
-    if (ch >= 'A' && ch <= 'D') return KEY_A + (ch - 'A');
-    if (ch == '*') return KEY_KPASTERISK;
-    if (ch == '#') return KEY_KPSLASH;   /* 标准键码无 '#'，借用小键盘斜杠 */
-    return 0;
+    switch (ch) {
+    case '0': return KEY_0;
+    case '1': return KEY_1;
+    case '2': return KEY_2;
+    case '3': return KEY_3;
+    case '4': return KEY_4;
+    case '5': return KEY_5;
+    case '6': return KEY_6;
+    case '7': return KEY_7;
+    case '8': return KEY_8;
+    case '9': return KEY_9;
+    case 'A': return KEY_A;
+    case 'B': return KEY_B;
+    case 'C': return KEY_C;
+    case 'D': return KEY_D;
+    case '*': return KEY_KPASTERISK;
+    case '#': return KEY_KPSLASH;   /* 标准键码无 '#'，借用小键盘斜杠 */
+    default:  return 0;
+    }
 }
 
 /* 调用者持 scan_lock */
@@ -135,7 +157,7 @@ static void keypad_gpio_init(void)
 
 static int __init keypad_input_init(void)
 {
-    int ret, i;
+    int ret;
 
     gpio_base = ioremap(GPIO_BASE_PHYS, GPIO_MAP_SIZE);
     if (!gpio_base) return -ENOMEM;
@@ -157,12 +179,15 @@ static int __init keypad_input_init(void)
     keypad_input->id.product = 0x0001;
     keypad_input->id.version = 0x0100;
 
-    /* 2. 声明支持按键事件，并登记所有 keycode */
+    /* 2. 声明支持按键事件，并登记所有 keycode（逐个显式登记，不能循环累加） */
     set_bit(EV_KEY, keypad_input->evbit);
-    for (i = 0; i <= 9; i++)
-        set_bit(KEY_0 + i, keypad_input->keybit);
-    for (i = 0; i < 4; i++)
-        set_bit(KEY_A + i, keypad_input->keybit);
+    set_bit(KEY_0, keypad_input->keybit); set_bit(KEY_1, keypad_input->keybit);
+    set_bit(KEY_2, keypad_input->keybit); set_bit(KEY_3, keypad_input->keybit);
+    set_bit(KEY_4, keypad_input->keybit); set_bit(KEY_5, keypad_input->keybit);
+    set_bit(KEY_6, keypad_input->keybit); set_bit(KEY_7, keypad_input->keybit);
+    set_bit(KEY_8, keypad_input->keybit); set_bit(KEY_9, keypad_input->keybit);
+    set_bit(KEY_A, keypad_input->keybit); set_bit(KEY_B, keypad_input->keybit);
+    set_bit(KEY_C, keypad_input->keybit); set_bit(KEY_D, keypad_input->keybit);
     set_bit(KEY_KPASTERISK, keypad_input->keybit);
     set_bit(KEY_KPSLASH,    keypad_input->keybit);
 
