@@ -14,23 +14,32 @@
 #include <unistd.h>
 #include <linux/input.h>
 
+/*
+ * keycode → 键名。Linux 的 KEY_0~KEY_9、KEY_A~KEY_D 不是连续编号
+ * （KEY_1=2…KEY_9=10, KEY_0=11；KEY_A=30, KEY_D=32, KEY_C=46, KEY_B=48），
+ * 所以不能用 KEY_0 + 偏移 来推算，只能逐个对应。
+ */
 static const char *keyname(int code)
 {
-    if (code >= KEY_0 && code <= KEY_9) {
-        static char buf[2];
-        buf[0] = '0' + (code - KEY_0);
-        buf[1] = 0;
-        return buf;
+    switch (code) {
+    case KEY_0: return "0";
+    case KEY_1: return "1";
+    case KEY_2: return "2";
+    case KEY_3: return "3";
+    case KEY_4: return "4";
+    case KEY_5: return "5";
+    case KEY_6: return "6";
+    case KEY_7: return "7";
+    case KEY_8: return "8";
+    case KEY_9: return "9";
+    case KEY_A: return "A";
+    case KEY_B: return "B";
+    case KEY_C: return "C";
+    case KEY_D: return "D";
+    case KEY_KPASTERISK: return "*";
+    case KEY_KPSLASH: return "#";
+    default: return "?";
     }
-    if (code >= KEY_A && code <= KEY_D) {
-        static char buf[2];
-        buf[0] = 'A' + (code - KEY_A);
-        buf[1] = 0;
-        return buf;
-    }
-    if (code == KEY_KPASTERISK) return "*";
-    if (code == KEY_KPSLASH) return "#";
-    return "?";
 }
 
 int main(int argc, char **argv)
