@@ -55,22 +55,24 @@ if (ev.type == EV_KEY && ev.value == 1)
 
 ## keycode 映射
 
+Linux 的 keycode 按键盘扫描码的历史顺序编号，**不是连续的**：`KEY_1=2 … KEY_9=10, KEY_0=11`（0 排在 9 后面）；`KEY_A=30, KEY_D=32, KEY_C=46, KEY_B=48`（QWERTY 顺序）。所以驱动里不能用 `KEY_0 + (ch - '0')` 这种加减法，测试程序也不能用 `code >= KEY_0 && code <= KEY_9` 区间判断，必须逐个显式映射：
+
 ```
-0-9  → KEY_0 ~ KEY_9       (11~20)
-A-D  → KEY_A ~ KEY_D       (30~33)
-*    → KEY_KPASTERISK      (55)
-#    → KEY_KPSLASH         (98)   /* 标准无 '#'，借用小键盘斜杠 */
+'0' → KEY_0(11)   '1' → KEY_1(2)    '2' → KEY_2(3)    '3' → KEY_3(4)   '4' → KEY_4(5)
+'5' → KEY_5(6)    '6' → KEY_6(7)    '7' → KEY_7(8)    '8' → KEY_8(9)   '9' → KEY_9(10)
+'A' → KEY_A(30)   'B' → KEY_B(48)   'C' → KEY_C(46)   'D' → KEY_D(32)
+'*' → KEY_KPASTERISK(55)             '#' → KEY_KPSLASH(98)   /* 标准无 '#'，借用小键盘斜杠 */
 ```
 
 ## 编译
 
 ```sh
 export ARCH=arm CROSS_COMPILE=arm-linux-
-make        # keypad_input.ko (81212 B)
-make app    # test_input (612354 B, 静态链接)
+make        # keypad_input.ko
+make app    # test_input (静态链接)
 ```
 
-vermagic `3.0.8-FriendlyARM preempt mod_unload ARMv7`，2026-12-19 编译通过（零警告）。
+vermagic `3.0.8-FriendlyARM preempt mod_unload ARMv7`。
 
 ## 上板运行
 
@@ -84,7 +86,7 @@ cat /proc/bus/input/devices         # 找 name=s5pv210-keypad-input 的 eventX
 rmmod keypad_input
 ```
 
-**验收标志**：evdev 程序能收到 `EV_KEY press`，且 code 和 key 名字对得上。
+**验收标志**：evdev 程序能收到 `EV_KEY press`，且 code 和 key 名字对得上（按 `1` → `code=2 key=1`，按 `0` → `code=11 key=0`，按 `B` → `code=48 key=B`，按 `D` → `code=32 key=D`）。
 
 ## 目录
 
