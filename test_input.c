@@ -54,6 +54,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "找设备名: cat /proc/bus/input/devices\n");
         return 1;
     }
+    setvbuf(stdout, NULL, _IONBF, 0);   /* 立即输出，重定向到文件也能实时看到 */
 
     printf("evdev test start, dev=%s\n", dev);
     printf("按键盘任意键（Ctrl+C 退出）\n");
